@@ -5,4 +5,5 @@ A three-question quiz you play with your voice. Each question is read aloud; tap
 Play: https://strickertje.github.io/voice-quiz/
 
 - Questions live in `questions.js`.
-- Matching tests: `node --experimental-default-type=module test/match.test.mjs`
+- Tests: `node --experimental-default-type=module test/match.test.mjs` and `test/voices.test.mjs`
+- The best English voice on the device is picked automatically (Apple's joke voices are skipped); players can switch voice on the start screen.

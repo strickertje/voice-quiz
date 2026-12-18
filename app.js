@@ -1,5 +1,6 @@
 import { checkAnswer } from './match.js';
 import { QUESTIONS } from './questions.js';
+import { chooseVoice, sortVoices } from './voices.js';
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -8,6 +9,10 @@ const el = {
   end: $('screen-end'),
   btnStart: $('btn-start'),
   supportNote: $('support-note'),
+  voiceRow: $('voice-row'),
+  voiceSelect: $('voice-select'),
+  btnPreview: $('btn-preview'),
+  voiceTip: $('voice-tip'),
   progress: $('q-progress'),
   score: $('q-score'),
   qText: $('q-text'),
@@ -38,17 +43,46 @@ let listening = false;
 let stopTimer = 0;
 let voice = null;
 
+const VOICE_KEY = 'quiz.voice';
+const PREVIEW_LINE = "Hi! I'll be reading your quiz questions.";
+
+function savedVoiceUri() {
+  try {
+    return localStorage.getItem(VOICE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function voiceLabel(v) {
+  return /\(/.test(v.name) ? v.name : `${v.name} (${v.lang})`;
+}
+
 function pickVoice() {
   const voices = synth?.getVoices?.() || [];
-  voice =
-    voices.find((v) => /^en[-_]US/i.test(v.lang) && v.localService) ||
-    voices.find((v) => /^en[-_]US/i.test(v.lang)) ||
-    voices.find((v) => /^en/i.test(v.lang)) ||
-    null;
+  voice = chooseVoice(voices, savedVoiceUri());
+  const list = sortVoices(voices);
+  el.voiceRow.hidden = list.length === 0;
+  el.voiceSelect.replaceChildren(
+    ...list.map((v) => {
+      const o = document.createElement('option');
+      o.value = v.voiceURI;
+      o.textContent = voiceLabel(v);
+      o.selected = v === voice;
+      return o;
+    })
+  );
+  el.voiceTip.hidden = !voice || /premium|enhanced|natural|neural|google/i.test(`${voice.name} ${voice.voiceURI}`);
+  return voices.length;
 }
+
 if (synth) {
-  pickVoice();
   synth.addEventListener?.('voiceschanged', pickVoice);
+  // Safari can return an empty list at first and not always fire voiceschanged.
+  let tries = 0;
+  (function load() {
+    if (!pickVoice() && ++tries < 20) setTimeout(load, 250);
+  })();
 }
 
 function speak(text) {
@@ -241,6 +275,14 @@ function startQuiz() {
   showQuestion(0);
 }
 
+el.voiceSelect.addEventListener('change', () => {
+  try {
+    localStorage.setItem(VOICE_KEY, el.voiceSelect.value);
+  } catch {}
+  pickVoice();
+  speak(PREVIEW_LINE);
+});
+el.btnPreview.addEventListener('click', () => speak(PREVIEW_LINE));
 el.btnStart.addEventListener('click', startQuiz);
 el.btnAgain.addEventListener('click', startQuiz);
 el.btnRepeat.addEventListener('click', () => {

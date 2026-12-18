@@ -17,6 +17,14 @@
     </div>
     <h1>Quiz Out Loud</h1>
     <p class="lead">Three questions. Listen to each one, tap the mic and say your answer.</p>
+    <div id="voice-row" class="voice-row" hidden>
+      <label for="voice-select">Voice</label>
+      <select id="voice-select"></select>
+      <button id="btn-preview" class="btn ghost" type="button" aria-label="Listen to this voice">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>
+      </button>
+    </div>
+    <p id="voice-tip" class="note" hidden>For a more natural voice on iPhone: Settings → Accessibility → Spoken Content → Voices → English, download one marked Premium or Enhanced (for example Ava), then reopen this page.</p>
     <button id="btn-start" class="btn primary" type="button">Start quiz</button>
     <p id="support-note" class="note"></p>
   </section>
